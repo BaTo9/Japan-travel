@@ -138,11 +138,23 @@
       }
       .mobile-menu a:last-of-type { border-bottom: none; }
       .mobile-menu .btn { width: 100%; margin-top: 0.8rem; color: #fff; border-bottom: none; }
+      .menu-overlay {
+        position: fixed; inset: 0; z-index: 55;
+        background: rgba(10, 18, 44, 0.28);
+        backdrop-filter: blur(7px) saturate(1.05); -webkit-backdrop-filter: blur(7px) saturate(1.05);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .menu-overlay.show { opacity: 1; pointer-events: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        .menu-overlay { transition: none; }
+      }
       @media (min-width: 1020px) {
         nav.main-nav { display: flex; align-items: center; gap: 0.1rem; }
         .header-cta { display: inline-flex; }
         .burger { display: none; }
         .mobile-menu { display: none !important; }
+        .menu-overlay { display: none !important; }
       }
 
       /* ---------- Hero: full viewport ---------- */
@@ -441,6 +453,7 @@
         </div>
       </div>
     </header>
+    <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
 
     <main id="top">
       <!-- Hero: full viewport -->
@@ -1090,16 +1103,21 @@
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
 
-      // Гар утасны цэс
-      const burger = $("#burger"), mobileMenu = $("#mobileMenu");
-      burger.addEventListener("click", () => {
-        const open = mobileMenu.classList.toggle("open");
+      // Гар утасны цэс — нээгдэхэд арын агуулга блүүрдсэн давхаргаар бүдгэрнэ
+      const burger = $("#burger"), mobileMenu = $("#mobileMenu"), menuOverlay = $("#menuOverlay");
+      const setMenu = (open) => {
+        mobileMenu.classList.toggle("open", open);
+        menuOverlay.classList.toggle("show", open);
+        menuOverlay.setAttribute("aria-hidden", open ? "false" : "true");
         burger.setAttribute("aria-expanded", open ? "true" : "false");
         burger.setAttribute("aria-label", open ? "Цэс хаах" : "Цэс нээх");
+      };
+      burger.addEventListener("click", () => {
+        setMenu(!mobileMenu.classList.contains("open"));
       });
+      menuOverlay.addEventListener("click", () => setMenu(false));
       mobileMenu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
-        mobileMenu.classList.remove("open");
-        burger.setAttribute("aria-expanded", "false");
+        setMenu(false);
       }));
 
       /* ============================================================
